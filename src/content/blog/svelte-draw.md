@@ -1,15 +1,15 @@
 ---
 title: 'svelte-draw: an infinite canvas for Svelte'
-description: 'A whiteboard in one component for Svelte 5. Every shape and tool is a plugin, and the toolbar is yours to build.'
+description: 'A whiteboard library for the age of AI. It provides the canvas and the logic; you build the UI in your own design, or adapt the demo. Shapes and tools are plugins.'
 pubDate: 'Nov 27 2026'
 tags: ['Web', 'AI']
 ---
 
-[Demo](https://docs.klementine.net/svelte-draw/demo/) · [GitHub](https://github.com/klementine-net/svelte-draw)
+[Demo](https://docs.klementine.net/svelte-draw/demo/) · [GitHub](https://github.com/klementine-net/svelte-draw) · [Docs](https://docs.klementine.net/svelte-draw/)
 
 ![The svelte-draw demo: a hand-drawn rectangle with an arrow to a blue circle, sticky notes in four colours, a star and a cloud, with the page menu, the style panel, the toolbar and a small map around them](../../assets/blog/svelte-draw/board.png)
 
-AI coding agents (Claude Code) wrote all of it. I set the rules, and tests check the work. It's early, and what isn't built or tested yet is [written down](https://github.com/klementine-net/svelte-draw/blob/main/FEATURES.md).
+This is [early development](https://github.com/klementine-net/svelte-draw/blob/main/FEATURES.md), all written with AI: I used Claude to write it from scratch for Svelte, on architecture ideas from tldraw. I wanted to share the progress even though the docs aren't finished (also written with AI, and I'm not done reviewing them).
 
 ```sh
 npm install @klementine/svelte-draw
