@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import CopyLinkButton from '../components/CopyLinkButton.svelte';
@@ -8,13 +8,20 @@ import FontPicker from '../components/FontPicker.svelte';
 import BackButton from '../components/BackButton.svelte';
 import RocketFab from '../components/RocketFab.svelte';
 import { postStatus } from '../lib/blog';
+import { getProjectUrl } from '../lib/projects';
 
 type Props = CollectionEntry<'blog'>['data'] & { minutesRead?: string };
 
-const { title, description, pubDate, updatedDate, tags, minutesRead, draft } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, minutesRead, draft, project } = Astro.props;
 const kicker = tags?.[0];
 // Drafts and scheduled posts are built so they can be previewed, but stay unindexed
 const status = postStatus({ draft, pubDate });
+
+// The post is a dated note; the project's entry is the record that moves on
+const projectEntry = project && (await getEntry(project));
+if (project && !projectEntry) {
+	throw new Error(`"${title}" names the project "${project.id}", which has no file in src/content/projects.`);
+}
 ---
 
 <BaseLayout title={title} description={description} noindex={status !== 'published'} ogType="article" publishedDate={pubDate}>
@@ -72,6 +79,15 @@ const status = postStatus({ draft, pubDate });
 		<div class="prose">
 			<slot />
 		</div>
+
+		{projectEntry && (
+			<footer class="mt-16 pt-8 border-t border-stone-light/30">
+				<p class="text-sm text-stone">
+					For where the project stands now, see
+					<a href={getProjectUrl(projectEntry.id)} class="underline underline-offset-2">{projectEntry.data.title} in Projects</a>.
+				</p>
+			</footer>
+		)}
 	</article>
 
 	<RocketFab client:load />

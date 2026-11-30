@@ -3,6 +3,7 @@ title: 'A calendar you can draw on'
 description: 'Events from any iCal link, laid out as a month grid, with a transparent layer on top for circles, hearts and arrows. Made for e-ink screens with touch or pen.'
 pubDate: 'Nov 16 2026'
 tags: ['Design', 'Web']
+project: inky-calendar
 ---
 
 [GitHub](https://github.com/simon-lund/inky-calendar)

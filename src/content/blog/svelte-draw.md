@@ -3,6 +3,7 @@ title: 'svelte-draw: an infinite canvas for Svelte'
 description: 'A whiteboard library for the age of AI. It provides the canvas and the logic; you build the UI in your own design, or adapt the demo. Shapes and tools are plugins.'
 pubDate: 'Nov 27 2026'
 tags: ['Web', 'AI']
+project: svelte-draw
 ---
 
 [Demo](https://docs.klementine.net/svelte-draw/demo/) · [GitHub](https://github.com/klementine-net/svelte-draw) · [Docs](https://docs.klementine.net/svelte-draw/)

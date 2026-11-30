@@ -3,6 +3,7 @@ title: 'openapi-burrito: openapi-typescript, but for Python'
 description: 'A generator that turns an OpenAPI spec into a small, typed Python client. You call endpoints by their path, and the only dependency is httpx.'
 pubDate: 'Nov 08 2026'
 tags: ['Python', 'API Design']
+project: openapi-burrito
 ---
 
 [PyPI](https://pypi.org/project/openapi-burrito/) · [GitHub](https://github.com/simon-lund/openapi-burrito)

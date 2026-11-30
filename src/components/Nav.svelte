@@ -12,6 +12,7 @@
 
 	const links = [
 		{ label: 'Writing', href: '/blog' },
+		{ label: 'Projects', href: '/projects' },
 		{ label: 'Links', href: '/links' },
 		{ label: 'Now', href: '/now' },
 		// Another site, so it goes last and carries an arrow

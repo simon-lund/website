@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { getBlogUrl } from '../lib/blog';
+import { getProjectLinks, getProjectRecords } from '../lib/projects';
+
+const records = await Promise.all(
+	(await getProjectRecords()).map(async (record) => ({
+		...record,
+		links: await getProjectLinks(record.project.data.links),
+	}))
+);
+---
+
+<BaseLayout title="Projects" description="Libraries, tools, and apps I've built, each with the posts I wrote about it.">
+	<section class="max-w-2xl mx-auto px-4 py-16">
+		<h1 class="text-2xl sm:text-3xl font-bold mb-4" style="font-family: var(--font-heading);">Projects</h1>
+		<p class="text-ink-light mb-12">Libraries, tools, and apps I've built, each with the posts I wrote about it.</p>
+
+		{/* No projects yet */}
+		{records.length === 0 && (
+			<p class="text-stone">Nothing here yet. A project gets its entry on this page when I release it.</p>
+		)}
+
+		{/*
+			One grid for every entry: a text column and a picture column. An entry
+			without a picture leaves its picture column empty, so every text block
+			keeps the same measure. On a phone the columns stack and the picture
+			sits under the line that describes it.
+		*/}
+		<div class="space-y-16">
+			{records.map(({ project, posts, links }, index) => (
+				<article
+					id={project.id}
+					class="project scroll-mt-24 flex flex-col sm:grid sm:grid-cols-[minmax(0,1fr)_15rem] sm:gap-x-6 sm:items-start"
+				>
+					<div class="contents sm:block">
+						{/* The record: name and state, what it is */}
+						<header class="order-1">
+							<div class="flex flex-wrap items-baseline gap-x-3">
+								<h2 class="-mx-2 px-2 rounded-lg text-xl font-semibold text-ink" style="font-family: var(--font-heading);">
+									{project.data.title}
+								</h2>
+								{project.data.state && <p class="text-sm text-stone">{project.data.state}</p>}
+							</div>
+							<p class="mt-1 text-ink-light text-pretty">{project.data.description}</p>
+						</header>
+
+						{/* Where to go */}
+						<ul class="order-3 flex flex-wrap gap-x-5 text-sm font-medium">
+							{links.map((link) => (
+								<li>
+									<a href={link.href} target="_blank" rel="noopener noreferrer" class="inline-block py-3">{link.label}</a>
+								</li>
+							))}
+						</ul>
+
+						{/* Its dated notes, newest first; none when no post names the project */}
+						{posts.length > 0 && (
+							<ul class="order-4">
+								{posts.map((post) => (
+									<li>
+										<a
+											href={getBlogUrl(post.id, post.data.title)}
+											class="flex items-baseline gap-3 -mx-3 px-3 py-3 sm:py-2.5 rounded-lg text-sm transition-colors duration-200 hover:bg-cream-dark"
+										>
+											<span class="w-[5.5rem] shrink-0 text-stone"><FormattedDate date={post.data.pubDate} /></span>
+											<span class="min-w-0 flex-1 text-ink text-pretty">{post.data.title}</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+
+					{/* One picture, where the project has one */}
+					{project.data.picture && (
+						<Image
+							src={project.data.picture.src}
+							alt={project.data.picture.alt}
+							widths={[240, 480, 720, 960]}
+							sizes="(min-width: 40rem) 15rem, calc(100vw - 2rem)"
+							loading={index < 2 ? 'eager' : 'lazy'}
+							class="order-2 mt-3 sm:mt-1.5 w-full h-auto rounded-lg border border-stone-light/60"
+						/>
+					)}
+				</article>
+			))}
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	/* Arriving from a post (#svelte-draw): the name carries the nav's "you are here" tint */
+	.project:target h2 {
+		background-color: var(--color-accent-light);
+	}
+</style>
