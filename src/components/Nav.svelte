@@ -15,8 +15,9 @@
 		{ label: 'Projects', href: '/projects' },
 		{ label: 'Links', href: '/links' },
 		{ label: 'Now', href: '/now' },
-		// Another site, so it goes last and carries an arrow
+		// Other sites, so they go last and carry an arrow
 		{ label: 'Registry', href: 'https://ui.simon-lund.com', external: true },
+		{ label: 'Skills', href: 'https://skills.simon-lund.com', external: true },
 	];
 
 	let linkEls: HTMLElement[] = $state([]);
