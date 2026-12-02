@@ -13,7 +13,7 @@
 	const links = [
 		{ label: 'Writing', href: '/blog' },
 		{ label: 'Projects', href: '/projects' },
-		{ label: 'Links', href: '/links' },
+		// Links are a section of the home page, whose "See all links" opens /links
 		{ label: 'Now', href: '/now' },
 		// Other sites, so they go last and carry an arrow
 		{ label: 'Registry', href: 'https://ui.simon-lund.com', external: true },
