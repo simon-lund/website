@@ -1,0 +1,39 @@
+name: Check links
+
+# Pages on other sites move and go away without telling anyone. Once a week the
+# site is built as it is published and every link to another site is opened
+# (scripts/check-links.mjs). A broken one fails the run, and GitHub emails the
+# failure: the report is the run's summary.
+on:
+  # Mondays, 06:41 UTC: early in the European morning, off the hour when GitHub is busiest
+  schedule:
+    - cron: '41 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The same build as the deploy, so the footer's profile links are checked too
+      - run: pnpm build
+        env:
+          PUBLIC_BLUESKY_URL: ${{ vars.PUBLIC_BLUESKY_URL }}
+          PUBLIC_GITHUB_URL: ${{ vars.PUBLIC_GITHUB_URL }}
+          PUBLIC_LINKEDIN_URL: ${{ vars.PUBLIC_LINKEDIN_URL }}
+          PUBLIC_EMAIL: ${{ vars.PUBLIC_EMAIL }}
+
+      - run: pnpm check:links

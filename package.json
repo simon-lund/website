@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "check:links": "node --max-http-header-size=131072 scripts/check-links.mjs",
     "astro": "astro"
   },
   "dependencies": {
