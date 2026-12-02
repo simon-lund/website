@@ -3,12 +3,18 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroText from '../components/HeroText.svelte';
 import ListItem from '../components/ListItem.astro';
+import LinkCluster from '../components/LinkCluster.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getBlogUrl, postStatus } from '../lib/blog';
 
 const posts = (await getCollection('blog', ({ data }) => postStatus(data) === 'published'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 3);
+
+// The newest links as a cluster; the rest are a press on "See all links" away
+const links = (await getCollection('links'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 12);
 
 ---
 
@@ -33,6 +39,18 @@ const posts = (await getCollection('blog', ({ data }) => postStatus(data) === 'p
 
 			<div class="mt-6">
 				<a href="/blog" class="text-sm font-medium hover:text-accent-hover transition-colors">See all</a>
+			</div>
+		</section>
+	)}
+
+	{links.length > 0 && (
+		<section class="max-w-2xl mx-auto px-4 pt-4 pb-20">
+			<h2 class="text-2xl sm:text-3xl font-bold mb-8" style="font-family: var(--font-heading);">Cool links</h2>
+
+			<LinkCluster links={links} />
+
+			<div class="mt-8">
+				<a href="/links" class="text-sm font-medium hover:text-accent-hover transition-colors">See all links</a>
 			</div>
 		</section>
 	)}
