@@ -1,0 +1,42 @@
+---
+/**
+ * Drawings in a post with a line under them. Two stand side by side where there is room and stack
+ * on a phone. The drawings are SVG files, imported as components so that they take the theme's colours.
+ */
+interface Props {
+	caption: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<figure>
+	<div class="drawings"><slot /></div>
+	<figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+	figure {
+		margin: 2em 0;
+	}
+	.drawings {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+	.drawings :global(svg) {
+		flex: 1 1 18rem;
+		min-width: 0;
+		max-width: 27rem;
+		height: auto;
+	}
+	figcaption {
+		margin-top: 0.75rem;
+		font-size: 0.875rem;
+		line-height: 1.55;
+		color: var(--color-stone);
+		text-align: center;
+		text-wrap: pretty;
+	}
+</style>

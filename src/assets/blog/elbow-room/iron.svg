@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 300" font-size="14" fill="var(--color-ink)">
+	<g paint-order="stroke" stroke-linejoin="round">
+		<path d="M30 252.5L30 237.5L30 222.5L30 207.5L30 192.5L30 177.5L30 162.5L30 147.5L30 132.5L30 117.5L30 102.5L30 87.5L30 72.5L30 57.5L30 42.5L37.5 35L52.5 35L67.5 35L82.5 35L97.5 35L112.5 35L127.5 35L142.5 35L157.5 35L172.5 35L187.5 35L202.5 35L217.5 35L232.5 35L247.5 35L262.5 35L277.5 35L292.5 35L307.5 35L322.5 35" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="var(--color-stone-light)" stroke-width="1.5"/>
+		<circle cx="30" cy="252.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="237.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="222.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="207.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="192.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="177.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="162.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="147.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="132.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="117.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="102.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="87.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="72.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="57.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="30" cy="42.5" r="3" fill="var(--color-stone)"/>
+		<circle cx="37.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="52.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="67.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="82.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="97.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="112.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="127.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="142.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="157.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="172.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="187.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="202.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="217.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="232.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="247.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="262.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="277.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="292.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="307.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<circle cx="322.5" cy="35" r="3" fill="var(--color-stone)"/>
+		<path d="M30 252.5L30 237.5L30 222.5L30 207.5L30 192.5L30 177.5L30 162.5L30 147.5L30 132.5L30 117.5L30.7 103.2L32.7 90.2L36.1 78.6L40.9 68.4L47 59.5L54.5 52L63.4 45.9L73.6 41.1L85.2 37.7L98.1 35.7L112.4 35L127.3 35L142.3 35L157.3 35L172.2 35L187.2 35L202.1 35L217.1 35L232.1 35L247 35L262 35L276.9 35L291.9 35L306.9 35L321.8 35" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="var(--color-stone)" stroke-width="1.8"/>
+		<path d="M30 252.5L30 237.5L30 222.5L30 207.5L30.2 192.7L30.7 178.2L31.9 164.4L33 150.5L34.6 137.1L36.8 124.3L39.7 112.2L43.3 100.8L47.8 90.3L53.3 80.8L59.8 72.3L67.2 64.8L75.7 58.3L85.2 52.8L95.6 48.3L107 44.7L119 41.8L131.8 39.6L145.1 38L158.9 36.9L173 36.1L187.4 35.6L202 35.3L216.7 35.1L231.5 35L246.3 35L261.2 35L276.1 35L291 35L305.9 35L320.7 35" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="var(--color-accent-hover)" stroke-width="3"/>
+		<circle cx="30" cy="252.5" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="30" cy="237.5" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="30" cy="222.5" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="30" cy="207.5" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="30.2" cy="192.7" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="30.7" cy="178.2" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="31.9" cy="164.4" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="33" cy="150.5" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="34.6" cy="137.1" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="36.8" cy="124.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="39.7" cy="112.2" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="43.3" cy="100.8" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="47.8" cy="90.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="53.3" cy="80.8" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="59.8" cy="72.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="67.2" cy="64.8" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="75.7" cy="58.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="85.2" cy="52.8" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="95.6" cy="48.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="107" cy="44.7" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="119" cy="41.8" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="131.8" cy="39.6" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="145.1" cy="38" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="158.9" cy="36.9" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="173" cy="36.1" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="187.4" cy="35.6" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="202" cy="35.3" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="216.7" cy="35.1" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="231.5" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="246.3" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="261.2" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="276.1" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="291" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="305.9" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<circle cx="320.7" cy="35" r="3.6" fill="var(--color-accent-hover)"/>
+		<line x1="176" y1="130" x2="206" y2="130" stroke="var(--color-stone)" stroke-width="1.5"/>
+		<circle cx="191" cy="130" r="3" fill="var(--color-stone)"/>
+		<text x="216" y="135" >as found</text>
+		<line x1="176" y1="158" x2="206" y2="158" stroke="var(--color-stone)" stroke-width="1.8"/>
+		<text x="216" y="163" >averaged once</text>
+		<line x1="176" y1="186" x2="206" y2="186" stroke="var(--color-accent-hover)" stroke-width="3"/>
+		<circle cx="191" cy="186" r="3.6" fill="var(--color-accent-hover)"/>
+		<text x="216" y="191" >three times</text>
+		<text x="46" y="248" fill="var(--color-stone)">straight up from the block</text>
+	</g>
+</svg>

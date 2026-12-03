@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 236" font-size="14" fill="var(--color-ink)">
+	<g paint-order="stroke" stroke-linejoin="round">
+		<line x1="44" y1="118.9" x2="384" y2="118.9" stroke="var(--color-stone-light)" stroke-width="1"/><text x="36" y="123.9" text-anchor="end" fill="var(--color-stone)">0.2</text>
+		<line x1="44" y1="47.8" x2="384" y2="47.8" stroke="var(--color-stone-light)" stroke-width="1"/><text x="36" y="52.8" text-anchor="end" fill="var(--color-stone)">0.4</text>
+		<line x1="44" y1="190" x2="384" y2="190" stroke="var(--color-stone)" stroke-width="1.5"/>
+		<text x="36" y="195" text-anchor="end" fill="var(--color-stone)">0</text>
+		<path d="M44 188.6L47.4 142.3L50.8 122.5L54.2 107.4L57.5 94.7L60.8 83.8L64 74.3L67.1 65.6L70.2 57.6L73.1 50.3L75.9 50L78.6 56.6L81.2 63.3L83.7 70L86.1 74.4L88.5 74.5L90.9 70.3L93.4 63.6L96 56.9L98.7 50.3L101.5 43.8L104.4 40.7L107.4 40.7L110.5 40.7L113.6 40.7L116.8 40.7L120 40.7L123.3 40.7L126.5 40.7L129.7 40.7L132.9 40.7L136 40.7L139.2 40.7L142.3 40.7L145.5 40.7L148.6 40.7L151.8 40.7L155 40.7L158.2 40.7L161.4 40.7L164.6 40.7L167.9 40.7L171.2 40.7L174.5 40.7L177.9 40.7L181.2 40.7L184.5 40.7L187.8 40.7L191.1 40.7L194.4 40.7L197.6 40.7L200.8 40.7L204 40.7L207.1 40.7L210.2 40.7L213.2 40.7L216.3 40.7L219.4 40.7L222.4 40.7L225.6 40.7L228.7 40.7L231.9 40.7L235.1 40.7L238.4 40.7L241.7 40.7L245 40.7L248.4 40.7L251.7 40.7L255 40.7L258.3 40.7L261.6 40.7L264.9 40.7L268.2 40.7L271.4 40.7L274.6 40.7L277.8 40.7L281 40.7L284.1 40.7L287.3 40.7L290.4 40.7L293.6 40.7L296.7 40.7L299.9 40.7L303.1 40.7L306.3 40.7L309.5 40.7L312.8 40.7L316 40.7L319.2 40.7L322.3 40.7L325.3 40.7L328.3 40.7L331.2 43.1L333.9 49.5L336.6 55.9L339.1 62.4L341.5 69L343.9 75.9L346.3 77.3L348.8 70.3L351.3 63.4L353.8 63.5L356.4 70.6L359.2 63.1L362.3 69.3L365.7 79.2L369.1 90L372.5 102.1L375.9 116.1L379.3 133.6L384 188.6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke="var(--color-accent-hover)" stroke-width="2.5"/>
+		<text x="44" y="16" fill="var(--color-stone)">metres per second</text>
+		<text x="44" y="212" text-anchor="middle" fill="var(--color-stone)">0</text>
+		<text x="213.8" y="212" text-anchor="middle" fill="var(--color-stone)">50</text>
+		<text x="383.7" y="212" text-anchor="middle" fill="var(--color-stone)">100</text>
+		<text x="298.7" y="212" text-anchor="middle" fill="var(--color-stone)">cm along the way</text>
+		<text x="213.8" y="94" text-anchor="middle">slower in both bends</text>
+		<line x1="137.8" y1="90.4" x2="96.6" y2="81.6" stroke="var(--color-stone)" stroke-width="1.2"/>
+		<line x1="289.8" y1="90.4" x2="341.2" y2="81.6" stroke="var(--color-stone)" stroke-width="1.2"/>
+	</g>
+</svg>

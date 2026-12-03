@@ -1,0 +1,332 @@
+---
+title: 'How a robot arm finds its way round a cactus'
+description: 'Which angles put the hand on a block, whether the arm hits something on the way, and how it finds another way round. The math behind a small robot simulator, step by step.'
+pubDate: 'Dec 03 2026'
+tags: ['Math', 'Web']
+project: elbow-room
+---
+
+import Figure from '../../components/Figure.astro';
+import Arm from '../../assets/blog/elbow-room/arm.svg';
+import Base from '../../assets/blog/elbow-room/base.svg';
+import Triangle from '../../assets/blog/elbow-room/triangle.svg';
+import Sticks from '../../assets/blog/elbow-room/sticks.svg';
+import Gap from '../../assets/blog/elbow-room/gap.svg';
+import Routes from '../../assets/blog/elbow-room/routes.svg';
+import Trees from '../../assets/blog/elbow-room/trees.svg';
+import Tight from '../../assets/blog/elbow-room/tight.svg';
+import Iron from '../../assets/blog/elbow-room/iron.svg';
+import Speed from '../../assets/blog/elbow-room/speed.svg';
+
+[Open the simulator](https://elbowroom.simon-lund.com)
+
+![A white robot arm with a small face holds a yellow block. A cactus stands between it and the tray: the straight route is dotted in red with a cross where the arm would hit the cactus, and the way round it is dotted in yellow](../../assets/projects/elbow-room/arm.png)
+
+Elbow Room is a robot arm in the browser. It picks up a block and puts it on a tray, and you can put cacti and walls in its way. It looks complicated, but the simulator is quite simple. [three.js](https://threejs.org) draws the picture. There is no physics engine, and no library that steers the arm. Most of it is geometry from school.
+
+The arm has to answer four questions, and this post takes them one by one:
+
+1. Which angles put the hand on the block?
+2. Does the arm touch anything on its way?
+3. If it does, which other way is there?
+4. How does it move along that way?
+
+Unless I say otherwise, the numbers come from what you see when you open the simulator: one block, one cactus and one tray.
+
+## The arm
+
+The arm has six joints, which makes it a six-axis robot. Each joint can only do one thing, which is turn around its axis. Between them are four stiff pieces, and their lengths never change.
+
+<Figure caption="The arm from the side, with its hand on the block. Joints 1, 4 and 6 turn around the piece they sit in. Joints 2, 3 and 5 bend.">
+	<Arm role="img" aria-label="Side view of the arm: a base of 20 cm, an upper arm of 34 cm, a forearm of 30 cm and a hand of 20 cm that points straight down onto the block. Joint 1 turns the base, 2 is the shoulder, 3 the elbow, 4 turns the forearm, 5 is the wrist, 6 turns the hand" />
+</Figure>
+
+The first three joints decide where the wrist is. The last three decide how the hand is held. That split is what keeps the math short, because you can solve one half and then the other. It works because the last three joints all turn around the same point, the wrist. Many real industrial arms are built this way.
+
+## Which angles put the hand on the block?
+
+If you know the angles, finding the hand is easy. You start at the base, turn, go up 20 cm, turn, go 34 cm, and so on until you arrive.
+
+We need the opposite. We know where the block is and want the angles. In robotics this is called inverse kinematics, and for this arm it takes three small steps.
+
+### The base
+
+Look at the table from above. The block is 43 cm away from the base, in some direction. Joint 1 has to turn the arm in that direction, and that's all it does.
+
+```text
+distance = √(x² + z²)   = 43 cm
+joint 1  = atan2(−z, x) = −38°
+```
+
+`atan2` takes a point and gives back its direction as an angle. The minus is there because `z` points towards you on the screen.
+
+<Figure caption="First the table from above, then the arm from the side, once it faces the block. Orange marks what has to be worked out.">
+	<Base role="img" aria-label="The table from above: the block is 43 cm from the base, 38 degrees clockwise from the line that goes straight to the right" />
+	<Triangle role="img" aria-label="A triangle between shoulder, elbow and wrist with sides of 34, 30 and 43.1 cm. The angle at the elbow is 84.4 degrees, and the upper arm leans 42.8 degrees away from straight up" />
+</Figure>
+
+### Shoulder and elbow
+
+Now the arm faces the block, so we can look at it from the side and forget the third dimension.
+
+The hand points straight down and is 20 cm long, so the wrist has to be 20 cm above the middle of the block. That gives us two points, the shoulder and the wrist. The wrist is 43 cm further out and 2.5 cm higher, so the line between them is 43.1 cm long:
+
+```text
+√(43² + 2.5²) = 43.1 cm
+```
+
+The upper arm is 34 cm and the forearm is 30 cm. Together with that line they make a triangle, and we know all three sides. A triangle with three known sides can have only one shape, and the law of cosines gives its angles. It needs the square of the third side, and that is 43² + 2.5²:
+
+```text
+cos(elbow)
+  = (34² + 30² − 43² − 2.5²)
+  / (2 · 34 · 30)
+  = 0.098
+
+elbow = 84.4°
+```
+
+Joint 3 counts from a stretched arm, so it bends by 180° − 84.4° = 95.6°.
+
+The shoulder works the same way. The line to the wrist points 86.7° away from straight up. The triangle's corner at the shoulder is 43.9°, and the upper arm lies that much above the line. So joint 2 leans by 86.7° − 43.9° = 42.8°.
+
+This is the whole triangle in code, with `r` and `h` for the 43 and the 2.5 cm. It asks for the bend of joint 3 directly, so the signs are the other way round:
+
+```ts
+const cos = (r * r + h * h - upper ** 2 - fore ** 2)
+  / (2 * upper * fore);
+const joint3 = Math.acos(cos);
+const joint2 = Math.atan2(r, h)
+  - Math.atan2(fore * Math.sin(joint3), upper + fore * cos);
+```
+
+There is a second solution, the same triangle flipped over, with the elbow under the line. The simulator always takes the one with the elbow up. For this block, the other one would put the elbow 2 cm below the table.
+
+### The hand
+
+Three joints are left, and the hand should point straight down. Straight down is 180° away from straight up. The shoulder already leans 42.8° and the elbow adds 95.6°, so the wrist has to add the rest:
+
+```text
+joint 5 = 180° − 42.8° − 95.6°
+        = 41.6°
+```
+
+Joint 4 stays at 0°, and joint 6 turns the fingers until they're in line with the sides of the block. These are all six:
+
+| Joint | What it does | For this block |
+| --- | --- | --- |
+| 1 | turns the base | −38° |
+| 2 | leans the upper arm | 42.8° |
+| 3 | bends the elbow | 95.6° |
+| 4 | turns the forearm | 0° |
+| 5 | bends the wrist | 41.6° |
+| 6 | turns the hand | 121.9° |
+
+When the robot tilts its head to ask you something, the hand doesn't point straight down any more and the last three joints have more to do. Then the code works out which rotation is still missing after the first three joints and splits it into three turns. There are always two ways to do that, and it takes the one that is closer to how the wrist is now. Otherwise the hand would sometimes spin around for no reason.
+
+You can check all of this by going the other way: put the six angles in and see where the hand ends up. For 18,919 random points within reach, the largest error was far smaller than an atom. That's only the computer's rounding, because the solution is exact.
+
+### Too far away
+
+What if the block is out of reach? Put it 65 cm away and the law of cosines says that the cosine of the elbow should be −1.07. No angle has a cosine below −1. In other words, two sticks of 34 and 30 cm can't span more than 64 cm.
+
+So the formula that bends the elbow also says when something is too far. The dashed circle on the table shows where that happens.
+
+## Does the arm touch anything?
+
+We can now put the hand anywhere. Next the arm has to know whether it fits there.
+
+### Everything is a stick
+
+The robot you see has round covers, a face and fingers. For this question it's only three thick sticks: upper arm, forearm and hand. A stick is a line with a thickness, and its ends are round. A cactus is one more stick, standing upright.
+
+This makes the question easy to ask. Two sticks touch when their middle lines are closer together than their two radii added up.
+
+```text
+room = distance of the middle lines
+     − radius 1 − radius 2
+```
+
+Below zero they're inside each other. Elbow Room wants more than zero. It keeps 2 cm away from everything, and you can change that with a slider.
+
+<Figure caption="The moment the straight way is blocked. First what the check sees, then the hand and the cactus from above. There are 0.8 cm between them, and the arm wants 2.">
+	<Sticks role="img" aria-label="The arm as three thick sticks with round ends and the cactus as a fourth. An orange line joins the hand and the cactus where they are closest" />
+	<Gap role="img" aria-label="Two circles from above: the cactus with a radius of 6.2 cm and the hand with a radius of 6.8 cm. Their middles are 13.8 cm apart, which leaves 0.8 cm between them" />
+</Figure>
+
+### The distance between two sticks
+
+What's left is the distance between two lines in space that both have a start and an end. You can describe any point on a line with one number. On the hand, `s` = 0 is the wrist, `s` = 1 is the tip, and `s` = 0.5 is the middle. On the cactus, `t` does the same from bottom to top.
+
+```text
+P = A + s · u   on the hand
+Q = C + t · v   on the cactus
+```
+
+`A` and `C` are where the lines start, and `u` and `v` are the arrows from start to end. We want the `s` and `t` that bring `P` and `Q` as close together as possible. At the closest place, the line between them is at a right angle to both sticks. If it weren't, you could slide along a stick and get closer.
+
+Two lines are at a right angle when their dot product is zero. So there are two conditions for two unknown numbers, and that can be solved. With `w = A − C`:
+
+```text
+s = ((u·v)(v·w) − (v·v)(u·w))
+  / ((u·u)(v·v) − (u·v)²)
+t = ((u·v) s + v·w) / (v·v)
+```
+
+Sticks end somewhere, so a value below 0 becomes 0 and a value above 1 becomes 1. After `t` is cut off like this, `s` is worked out once more to fit it.
+
+There is one special case. When two sticks are parallel, the bottom half of the first fraction is zero. The hand and the cactus are both upright, so this happens all the time here. Then many places are equally close, and the code starts with `s` = 0.
+
+### Walls
+
+A wall is a box, not a stick. The trick is to look at it from the wall's own point of view: move and turn everything until the wall sits straight in the middle. Then each direction can be handled on its own. How far does the point stick out past the wall's length, its height and its thickness? If it doesn't stick out, that's zero. Here it is for the length, and the other two work the same way:
+
+```text
+a = max(0, |x| − length / 2)
+distance = √(a² + b² + c²)
+```
+
+That's the distance from one point. For a whole stick, we need the point on it that is closest to the wall. If you walk along a straight stick, the distance to a box goes down and then up again. It never has two valleys. So the code cuts the stick in three, compares the two cuts, and throws away the outer third next to the worse one. After 18 rounds, what's left of the stick is about a quarter of a millimetre long.
+
+### The whole route
+
+To check a route, the simulator puts the whole arm on it about every two centimetres. Each time it works out the elbow and the wrist, as in the first part, and measures all three sticks against everything on the table. The first place with too little room ends the check.
+
+With one cactus, the straight way to the tray is 102 cm long. At 36 cm there are still 2.8 cm of room. At the next stop, at 38 cm, there are only 0.8 cm. That's where the red cross goes.
+
+It's the whole arm that counts, not only the hand. An elbow can hit something while the hand is nowhere near it, hence the name.
+
+## Which other way is there?
+
+### A place is three numbers
+
+To look for a way, it helps to describe a place the way the arm moves. The hand always points straight down while it travels. So three numbers are enough to know where the whole arm is: how far the base is turned, how far out the hand is, and how high it is.
+
+This also means that "straight" isn't a straight line. It's an arc around the base: up from the block, around, and down onto the tray.
+
+There are always two ways around, like on a clock. The base can't turn forever because a real arm has a cable in it, so it stops after three quarters of a turn to either side. At least one of the two directions always fits.
+
+### A list of twelve
+
+The first method is simple. There's a list of twelve routes, and they're all variations of the straight one:
+
+- 1 straight
+- 1 over everything
+- 4 closer to the base
+- 2 further out
+- 4 round the back
+
+The straight one is tried first. If it's blocked, the others are sorted by length and checked one by one, and the first one that's free is taken.
+
+<Figure caption="The table from above, with all twelve routes. Some lie on top of each other because they only differ in height. The dotted one is the straight way with the place where it fails, and the orange one is taken.">
+	<Routes role="img" aria-label="The arm in the middle, the block on the right, the tray on the left and the cactus in front. The straight route is an arc that runs into the cactus. Three routes pass closer to the base, two further out, and two circles go round the back. The middle one of the three closer routes is marked as taken" />
+</Figure>
+
+With one cactus, it takes three tries. The straight way is blocked. The way that passes 8 cm closer to the base is still too tight. The one that passes 14 cm closer works. It's 100 cm long, which is 2 cm shorter than the straight way, because an arc closer to the middle is shorter.
+
+This is fast, and it does the same thing every time. But it only knows twelve ideas.
+
+### A free search
+
+The second method has no list. It grows two trees, one from the block and one from the tray, and waits until they meet:
+
+1. Pick a random place around the arm. Only the very first pick isn't random, it's the goal itself.
+2. Find the point of the first tree that is closest to it, and grow a branch of about 7 cm from there towards it. If the arm would come too close to something, drop the branch.
+3. Let the second tree grow towards the new branch, about 7 cm at a time, until it gets there or something is in the way.
+4. If they met, there's a way. If not, swap the trees and start again.
+
+It's called [RRT-Connect](https://doi.org/10.1109/ROBOT.2000.844730). James Kuffner and Steven LaValle published it in 2000, and real robots use it too. The random places pull the trees into parts of the space where they haven't been yet, so they spread out by themselves. Nobody has to tell them where the gaps are.
+
+<Figure caption="A tight corner from above, with two walls and two cacti. First the tree from the block (orange) and the tree from the tray (grey) after 130 tries, then the way they found (grey) and what's made of it (orange). Where a line crosses a wall, the hand goes over it.">
+	<Trees role="img" aria-label="Two trees of short branches on a table with two walls and two cacti. The orange one starts at the block, the grey one at the tray, and they meet at the front" />
+	<Tight role="img" aria-label="The same table with a jagged grey line from the block to the tray and a smooth, shorter orange line along it" />
+</Figure>
+
+The way it finds is free, but it's crooked. So it gets pulled tight like a string. Pick two random places on the way and check whether the arm can go straight from one to the other. If it can, cut out the detour between them. After 75 rounds and the smoothing that comes next, the way in the picture went from 163 cm to 116 cm.
+
+How much better is it? The simulator can test that. It imagines the block in 100 different places and counts from how many the arm finds a way to the tray. In the tight corner, it looks like this:
+
+| How it searches | Finds a way from |
+| --- | --- |
+| only the straight way | 48 of 100 places |
+| the list of twelve | 65 of 100 places |
+| the free search | 100 of 100 places |
+
+You can [watch the trees grow](https://elbowroom.simon-lund.com/?blocks=-38%2C43&things=w%2C-62%2C40%2C-62+w%2C-12%2C40%2C-12+c%2C-104%2C30+c%2C64%2C34&find=free) on this table, and run the same test under Numbers.
+
+## How does it move?
+
+The way is free now, but it still has corners, and nothing says yet how fast to go.
+
+### Smoothing
+
+The smooth lines come from a very simple idea. Put a point on the way every centimetre. Then replace every point with the average of itself and its neighbours, up to five on each side. Do that three times.
+
+<Figure caption="The first corner of the straight way, where the hand has lifted the block and starts to move sideways. The grey dots are one centimetre apart.">
+	<Iron role="img" aria-label="A right-angled corner made of dots, the rounder line after averaging once, and the wide, smooth curve after averaging three times" />
+</Figure>
+
+In the middle of a straight piece, the average of the neighbours is the point itself, so nothing happens. At a corner, the neighbours pull the point inwards. At the other end of the way, the last 5 cm are left out, so that the hand comes down straight.
+
+Averaging cuts corners, and a cut corner can come too close to something. That's why the check from the second part runs on the smoothed way, not on the one with corners. You can [switch the smoothing off](https://elbowroom.simon-lund.com/?blocks=-38%2C43&things=c%2C-92%2C46&smooth=0) and see what the arm would do without it.
+
+### Speed
+
+The hand moves at 42 cm per second at most. At each point of the way, three rules can make that less.
+
+**Bends.** In a bend, you get pushed sideways, and the push grows with the square of the speed. The simulator sets a limit for the push, and that gives a top speed for each bend:
+
+```text
+speed = √(limit · bend radius)
+```
+
+**Speeding up.** The hand gains speed at a fixed rate, the `gain`. If you know its speed `before`, then this is the most it can have a distance `d` later:
+
+```text
+speed = √(before² + 2 · gain · d)
+```
+
+**Slowing down.** This is the same formula, read backwards from the end. The arm has to know early enough that a bend or the end is coming.
+
+In the code, this is one loop from front to back and one from back to front. Each point keeps the lowest speed that any rule allows.
+
+```ts
+for (let i = 1; i <= last; i++) {
+  const d = along[i] - along[i - 1];
+  v[i] = Math.min(v[i], Math.sqrt(v[i - 1] ** 2 + 2 * gain * d));
+}
+for (let i = last - 1; i >= 0; i--) {
+  const d = along[i + 1] - along[i];
+  v[i] = Math.min(v[i], Math.sqrt(v[i + 1] ** 2 + 2 * gain * d));
+}
+```
+
+<Figure caption="The speed on the way round the cactus. The hand is at full speed from about 18 cm to 84 cm.">
+	<Speed role="img" aria-label="Speed along the way: it rises from zero, dips in the first bend at about 13 cm, stays at 0.42 metres per second for most of the way, dips again in the last bend at about 90 cm and falls to zero" />
+</Figure>
+
+Then, for every frame, the simulator moves the hand a little further along the way and works out all six angles again, exactly, with the triangle from the beginning. That's why the arm looks so smooth: there are no saved poses that it blends between.
+
+### A poke
+
+You can also poke the arm while it's working. A push turns a joint more when it hits far away from it, like a door that opens more easily at the handle than at the hinge. For each joint, the code takes the distance from the joint to your finger, the direction of the push and the axis the joint turns around, and gets one number: how hard this push turns this joint.
+
+After that, each joint is a spring that swings back and loses a bit of its swing every time:
+
+```text
+acceleration = −stiffness · offset
+             − damping · speed
+```
+
+The "Poke it" button usually knocks the hand about 3 cm off its way, and after about a second and a half it's calm again. While it wobbles, the arm slows down and waits.
+
+## What it leaves out
+
+Elbow Room is a simulator to play with, not a model of a real machine.
+
+- **No real forces.** Nothing has a weight. How hard a joint is to push, how stiff its spring is and how much push a bend may have are all set by eye.
+- **Checks have gaps.** The arm is checked every two centimetres. Between two checks it can come a little closer than it should, and the 2 cm it keeps are there for that too.
+- **Not always the shortest way.** The list takes the first route that's free, and the free search looks up to four times and keeps the shortest way it found. A shorter one may exist.
+- **The hand always points down while it travels.** A real arm could tilt it and slip through more gaps.
+
+So the arm is one triangle, the distance between two sticks, two random trees and an average. If you want to see where it gives up, [put a few walls in its way](https://elbowroom.simon-lund.com).

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 260" font-size="14" fill="var(--color-ink)">
+	<g paint-order="stroke" stroke-linejoin="round">
+		<path d="M44 213.6L173.4 73.9L284.8 199.6Z" fill="var(--color-cream-dark)"/>
+		<line x1="44" y1="213.6" x2="44" y2="93.6" stroke="var(--color-stone)" stroke-width="1.5" stroke-dasharray="4 5"/>
+		<text x="44" y="85.6" text-anchor="middle" fill="var(--color-stone)">up</text>
+		<line x1="44" y1="213.6" x2="284.8" y2="199.6" stroke="var(--color-accent-hover)" stroke-width="2.5"/>
+		<line x1="44" y1="213.6" x2="173.4" y2="73.9" stroke="var(--color-ink)" stroke-width="2.5"/>
+		<line x1="173.4" y1="73.9" x2="284.8" y2="199.6" stroke="var(--color-ink)" stroke-width="2.5"/>
+		<path d="M44 167.6A46 46 0 0 1 75.3 179.8" fill="none" stroke="var(--color-accent-hover)" stroke-width="2.5"/>
+		<text x="59" y="155.6" font-weight="600" stroke="var(--color-cream)" stroke-width="5">42.8°</text>
+		<path d="M153 95.9A30 30 0 0 0 193.3 96.3" fill="none" stroke="var(--color-accent-hover)" stroke-width="2.5"/>
+		<text x="171.4" y="127.9" text-anchor="middle" font-weight="600" stroke="var(--color-cream-dark)" stroke-width="5">84.4°</text>
+		<circle cx="44" cy="213.6" r="5" />
+		<circle cx="173.4" cy="73.9" r="5" />
+		<circle cx="284.8" cy="199.6" r="5" />
+		<text x="112.2" y="119" text-anchor="end" stroke="var(--color-cream)" stroke-width="5">34 cm</text>
+		<text x="241.1" y="134.7" stroke="var(--color-cream)" stroke-width="5">30 cm</text>
+		<text x="164.4" y="228.6" text-anchor="middle">43.1 cm</text>
+		<text x="44" y="235.6" text-anchor="middle">shoulder</text>
+		<text x="177.4" y="59.9" text-anchor="middle">elbow</text>
+		<text x="288.8" y="221.6" text-anchor="middle">wrist</text>
+	</g>
+</svg>

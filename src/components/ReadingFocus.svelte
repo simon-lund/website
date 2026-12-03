@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Focus reading mode: dims the whole post except the current block (paragraph,
-	// heading, list item, code block, image or embed) and steps through them with
+	// heading, list item, code block, drawing, image or embed) and steps through them with
 	// the keyboard. Helps with tracking. Activates per blog post (.prose).
 	type Line = { top: number; left: number; width: number; height: number; tight: boolean; radius: string };
 
@@ -15,7 +15,7 @@
 		const container = document.querySelector('.prose');
 		if (!container) return [];
 		const out: Line[] = [];
-		const els = container.querySelectorAll('p, li, h2, h3, h4, blockquote, pre, img, iframe, video');
+		const els = container.querySelectorAll('p, li, h2, h3, h4, blockquote, pre, figure, img, iframe, video');
 		els.forEach((el) => {
 			// Media and code blocks hug their own border exactly (no padding); text
 			// blocks get a little breathing room.
