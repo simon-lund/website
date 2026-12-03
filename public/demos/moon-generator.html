@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moon generator</title>
+<style>
+	:root {
+		--night: #1b1916; --raised: #262420; --line: #34312b; --paper: #f2efe7; --dim: #bdb6a8; --ink: #24231d; --moon: #ffd84d;
+		--gap: 16px;
+	}
+	* { box-sizing: border-box; }
+	html, body { height: 100%; margin: 0; }
+	body {
+		display: grid; grid-template-columns: 248px 1fr; background: var(--night); color: var(--paper);
+		font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	}
+	button, a.key {
+		font: inherit; font-weight: 600; color: var(--paper); background: var(--raised); border: 0; border-radius: 999px;
+		padding: 0 16px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; text-decoration: none;
+	}
+	button:hover, a.key:hover { background: var(--line); }
+	button:disabled { color: #7d776b; background: none; cursor: default; }
+	.ask { color: var(--ink); background: var(--moon); }
+	.ask:hover { background: #ffe27a; }
+	:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+	svg { display: block; }
+	.round { border-radius: 50%; overflow: hidden; flex: none; }
+
+	aside { padding: 20px 20px; display: flex; flex-direction: column; gap: var(--gap); overflow: auto; background: var(--raised); }
+	aside .key, aside button:not(.ask) { background: var(--line); }
+	aside .key:hover, aside button:not(.ask):hover { background: #423e37; }
+	h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.01em; margin: 0; }
+	.big { width: 208px; height: 208px; }
+	.sizes { display: flex; align-items: center; gap: 14px; }
+	.one { background: #cfe0f5; color: #1f3a5f; }
+	p { margin: 0; color: var(--dim); font-size: 14px; }
+	.keys { display: flex; flex-wrap: wrap; gap: 8px; }
+	.keys > * { flex: 1 1 auto; }
+
+	main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+	nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; }
+	nav span { font-weight: 600; font-variant-numeric: tabular-nums; }
+	#grid { flex: 1; min-height: 0; overflow: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 4px; padding: 0 12px 16px; align-content: start; }
+	#grid button { flex-direction: column; gap: 2px; padding: 6px 0 4px; min-height: 0; border-radius: 14px; background: none; color: var(--dim); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+	#grid button:hover { background: var(--raised); }
+	#grid button[aria-pressed="true"] { background: var(--raised); color: var(--moon); font-weight: 700; }
+
+	@media (max-width: 560px) {
+		body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+		aside { display: grid; grid-template-columns: 112px 1fr; gap: 10px 16px; padding: 16px; overflow: visible; }
+		.big { width: 112px; height: 112px; grid-row: 1 / span 3; }
+		aside p { display: none; }
+		.sizes { gap: 10px; }
+		.keys > * { min-height: 44px; padding: 0 12px; }
+	}
+	/* A short window, as when it's embedded in an article. */
+	@media (max-height: 480px) {
+		aside { gap: 12px; padding: 16px 20px; }
+		aside p { display: none; }
+		.big { width: 150px; height: 150px; align-self: center; }
+	}
+	@media (max-height: 480px) and (max-width: 560px) {
+		aside { gap: 8px 16px; padding: 12px 16px; }
+		.big { width: 112px; height: 112px; }
+		.sizes { display: none; }
+		.keys > * { min-width: 100%; }
+	}
+</style>
+</head>
+<body>
+	<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+	<aside>
+		<div class="big round" id="big"></div>
+		<h1 id="name" aria-live="polite"></h1>
+		<div class="sizes" id="sizes"></div>
+		<p id="facts"></p>
+		<div class="keys">
+			<button class="ask" id="another">Another moon</button>
+			<a class="key" id="save">Save SVG</a>
+		</div>
+	</aside>
+	<main>
+		<nav>
+			<button id="back">Back</button>
+			<span id="range"></span>
+			<button id="next">Next 100</button>
+		</nav>
+		<div id="grid"></div>
+	</main>
+	<noscript>The moons are drawn by a script, so this page needs JavaScript.</noscript>
+
+<script type="module">
+// One number in, one moon out. Everything is drawn on a 108 × 108 square, the size of an Android icon layer.
+
+const SIZE = 108;
+const CENTER = SIZE / 2;
+/** The moon's radius. Every other length here was chosen against it. */
+const R = 25;
+
+const COLORS = { night: '#1B1916', moon: '#FFD84D', shade: '#E8B833' };
+
+/** The rules a moon has to follow. Change one, and every number gives a different moon. */
+const RULES = {
+	craters: [6, 9],
+	// Crater radii. The smallest is about three pixels wide on a 48 px icon.
+	radius: [2.2, 6.6],
+	// How fast big craters get rare: the number larger than r falls with r^-2, as on the real moon.
+	slope: 2,
+	// Free space between two craters, and between a crater and the outline.
+	gap: 2.2,
+	// Free space between a crater and the shade, which has the same colour: one that touches it looks like a bump.
+	shadeGap: 1.4,
+	// Where a bite's middle may sit, in its own radii from the outline. Further in and it leaves thin horns, further out it's only a dent.
+	bite: [-0.35, 0.15],
+	bites: [2, 4],
+	// Smaller bites look like dirt on the outline.
+	smallestBite: 2.7,
+	// The face has a crater at least this big, and the outline a bite, so there's something to see from far away.
+	big: 4.4,
+	// The widest gap between the middles of two bites is at least this share of the outline. Half means: never a triangle around the moon's middle.
+	calm: 0.5,
+	// The biggest bite is at least this much bigger than the smallest, so they don't look like a set.
+	contrast: 1.35,
+	// How far the light's circle is pushed to the top left. The rest of the moon is the shade.
+	light: [5.2, 7.2]
+};
+
+const TAU = 2 * Math.PI;
+const between = (random, [low, high]) => low + random() * (high - low);
+
+/** Random numbers that always come out the same for the same seed (mulberry32, by Tommy Ettinger). */
+function randomFrom(seed) {
+	let a = seed >>> 0;
+	return () => {
+		a = (a + 0x6d2b79f5) | 0;
+		let t = Math.imul(a ^ (a >>> 15), 1 | a);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+	};
+}
+
+/** A crater radius between low and high, with the number of craters larger than r falling like r^-slope. */
+function craterRadius(random, [low, high] = RULES.radius, slope = RULES.slope) {
+	const a = low ** -slope;
+	const b = high ** -slope;
+	return (a - random() * (a - b)) ** (-1 / slope);
+}
+
+/** A point anywhere on a disc, every spot equally likely. Without the root they would crowd in the middle. */
+function pointOnDisc(random, radius) {
+	const d = radius * Math.sqrt(random());
+	const angle = random() * TAU;
+	return { x: CENTER + d * Math.cos(angle), y: CENTER + d * Math.sin(angle) };
+}
+
+/** The gaps between points on a circle, as shares of the whole circle, largest first. */
+function gaps(angles) {
+	const a = angles.map((v) => ((v % TAU) + TAU) % TAU).sort((p, q) => p - q);
+	return a.map((v, i) => (i + 1 < a.length ? a[i + 1] - v : a[0] + TAU - v) / TAU).sort((p, q) => q - p);
+}
+
+const fromCenter = (c) => Math.hypot(c.x - CENTER, c.y - CENTER);
+const angleOf = (c) => Math.atan2(c.y - CENTER, c.x - CENTER);
+
+/** Throws the craters, biggest first. One that lands on the outline is a bite. Null when one finds no place. */
+function throwCraters(random, rules, light) {
+	const count = Math.floor(between(random, [rules.craters[0], rules.craters[1] + 1]));
+	const radii = Array.from({ length: count }, () => craterRadius(random, rules.radius, rules.slope)).sort((a, b) => b - a);
+	const placed = [];
+	for (const r of radii) {
+		let spot = null;
+		for (let i = 0; i < 300 && !spot; i++) {
+			const p = { ...pointOnDisc(random, R + r * rules.bite[1]), r };
+			const d = fromCenter(p);
+			p.bite = d >= R + r * rules.bite[0];
+			const onMoon = p.bite ? r >= rules.smallestBite : d + r + rules.gap <= R && Math.hypot(p.x - light.x, p.y - light.y) + r + rules.shadeGap <= light.r;
+			if (onMoon && placed.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= p.r + q.r + rules.gap)) spot = p;
+		}
+		if (!spot) return null;
+		placed.push(spot);
+	}
+	return placed;
+}
+
+/** Why a throw isn't good enough, or null when it is. */
+function fault(craters, rules = RULES) {
+	if (!craters) return 'no room';
+	const bites = craters.filter((c) => c.bite);
+	if (bites.length < rules.bites[0] || bites.length > rules.bites[1]) return 'number of bites';
+	if (bites[0].r < rules.big) return 'no big bite';
+	if (craters.find((c) => !c.bite)?.r < rules.big) return 'no big crater';
+	if (gaps(bites.map(angleOf))[0] < rules.calm) return 'too even';
+	if (bites[0].r / bites.at(-1).r < rules.contrast) return 'same size';
+	return null;
+}
+
+/**
+ * The moon for a number. It throws craters until one throw follows the rules, so the same number always ends
+ * at the same moon.
+ * @returns {{ seed: number, throws: number, craters: {x: number, y: number, r: number, bite: boolean}[], light: {x: number, y: number, r: number} }}
+ */
+function moon(seed, rules = RULES) {
+	const random = randomFrom(seed);
+	for (let throws = 1; throws <= 5000; throws++) {
+		const push = between(random, rules.light) / Math.SQRT2;
+		const light = { x: CENTER - push, y: CENTER - push, r: R + 0.4 };
+		const craters = throwCraters(random, rules, light);
+		if (!fault(craters, rules)) return { seed, throws, craters, light };
+	}
+	throw new Error(`No moon for ${seed}: the rules are too strict.`);
+}
+
+// ── geometry ──
+
+const within = (c, p) => Math.hypot(p.x - c.x, p.y - c.y) < c.r;
+const at = (c, angle) => ({ x: c.x + c.r * Math.cos(angle), y: c.y + c.r * Math.sin(angle) });
+
+/** The angles on circle c where it crosses circle o. */
+function crossings(c, o) {
+	const d = Math.hypot(o.x - c.x, o.y - c.y);
+	if (d === 0 || d >= c.r + o.r || d <= Math.abs(c.r - o.r)) return [];
+	const toward = Math.atan2(o.y - c.y, o.x - c.x);
+	const half = Math.acos((c.r ** 2 + d ** 2 - o.r ** 2) / (2 * c.r * d));
+	return [toward - half, toward + half];
+}
+
+/**
+ * The outline of everything that is inside all of `inside` and outside all of `outside`, as closed loops of arcs.
+ * Cut every circle where the others cross it, keep the pieces that border the shape, and join them up.
+ */
+function outline(inside, outside) {
+	const circles = [...inside.map((c) => ({ ...c, keep: true })), ...outside.map((c) => ({ ...c, keep: false }))];
+	const arcs = [];
+	for (const c of circles) {
+		const others = circles.filter((o) => o !== c);
+		const cuts = others.flatMap((o) => crossings(c, o)).map((a) => ((a % TAU) + TAU) % TAU).sort((a, b) => a - b);
+		const pieces = cuts.length ? cuts.map((a, i) => [a, i + 1 < cuts.length ? cuts[i + 1] : cuts[0] + TAU]) : [[0, TAU]];
+		for (const [from, to] of pieces) {
+			if (to - from < 1e-9) continue;
+			const middle = at(c, (from + to) / 2);
+			if (!others.every((o) => within(o, middle) === o.keep)) continue;
+			// A circle we are outside of is walked backwards, so the shape always stays on the same side.
+			arcs.push(c.keep ? { c, from, to } : { c, from: to, to: from });
+		}
+	}
+	const loops = [];
+	while (arcs.length) {
+		const loop = [arcs.shift()];
+		const start = at(loop[0].c, loop[0].from);
+		for (;;) {
+			const end = at(loop.at(-1).c, loop.at(-1).to);
+			if (Math.hypot(end.x - start.x, end.y - start.y) < 1e-6) break;
+			const next = arcs.findIndex((a) => {
+				const p = at(a.c, a.from);
+				return Math.hypot(p.x - end.x, p.y - end.y) < 1e-6;
+			});
+			if (next < 0) throw new Error('The outline does not close.');
+			loop.push(...arcs.splice(next, 1));
+		}
+		loops.push(loop);
+	}
+	return loops;
+}
+
+const n = (v) => String(+v.toFixed(2));
+
+/**
+ * Loops of arcs as SVG path data, which is also what Android's vector drawables read. An arc is written as where it
+ * ends and its radius, so on a half circle a rounding of 0.005 would move the middle by 0.2. Pieces of up to a third
+ * of a turn keep it in place, and a full circle needs no special case.
+ */
+function pathData(loops) {
+	const arc = ({ c, from, to }) => {
+		const pieces = Math.ceil(Math.abs(to - from) / (TAU / 3) - 1e-9);
+		return Array.from({ length: pieces }, (_, i) => {
+			const end = at(c, from + ((to - from) * (i + 1)) / pieces);
+			return `A${n(c.r)},${n(c.r)} 0 0 ${+(to > from)} ${n(end.x)},${n(end.y)}`;
+		}).join('');
+	};
+	return loops
+		.map((loop) => {
+			const start = at(loop[0].c, loop[0].from);
+			return `M${n(start.x)},${n(start.y)}${loop.map(arc).join('')}Z`;
+		})
+		.join('');
+}
+
+/** The three shapes of a moon: `whole` with its bites, the `lit` part with its craters cut out, and both in `one` colour. */
+function shapes({ craters, light }) {
+	const disc = { x: CENTER, y: CENTER, r: R };
+	const bites = craters.filter((c) => c.bite);
+	return {
+		whole: pathData(outline([disc], bites)),
+		lit: pathData(outline([disc, light], craters)),
+		one: pathData(outline([disc], craters))
+	};
+}
+
+// ── drawing ──
+
+const GLOW = { radius: 46, strength: 0.34, falloff: 1.8 };
+
+/** The glow's steps from the middle outwards: strongest at the outline, then falling off, quickly at first. */
+function glowStops(steps = 6) {
+	const edge = R / GLOW.radius;
+	const fall = (t) => GLOW.strength * (1 - t) ** GLOW.falloff;
+	return [
+		// Behind the moon it only shows through the bites.
+		{ offset: 0, opacity: GLOW.strength * 0.85 },
+		{ offset: edge - 0.12, opacity: GLOW.strength * 0.85 },
+		...Array.from({ length: steps + 1 }, (_, i) => ({ offset: edge + ((1 - edge) * i) / steps, opacity: fall(i / steps) }))
+	];
+}
+
+function glowGradient(id = 'glow') {
+	const stops = glowStops().map((s) => `<stop offset="${s.offset.toFixed(3)}" stop-color="${COLORS.moon}" stop-opacity="${s.opacity.toFixed(3)}"/>`);
+	return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${CENTER}" cy="${CENTER}" r="${GLOW.radius}">${stops.join('')}</radialGradient>`;
+}
+
+/** What goes inside an <svg> with the viewBox 0 0 108 108 and a gradient called `glow`. */
+function drawing(m, glow = 'glow') {
+	const s = shapes(m);
+	return (
+		`<rect width="${SIZE}" height="${SIZE}" fill="${COLORS.night}"/>` +
+		`<circle cx="${CENTER}" cy="${CENTER}" r="${GLOW.radius}" fill="url(#${glow})"/>` +
+		`<path fill="${COLORS.shade}" d="${s.whole}"/>` +
+		`<path fill="${COLORS.moon}" d="${s.lit}"/>`
+	);
+}
+
+/** A complete SVG file. */
+function svg(m, size = 432) {
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${SIZE} ${SIZE}">${glowGradient()}${drawing(m)}</svg>\n`;
+}
+
+
+	const PAGE = 100;
+	const LAST = 999_999;
+	const $ = (id) => document.getElementById(id);
+	// The part of the 108 × 108 drawing that a round launcher icon shows.
+	const icon = (m, size) => `<svg width="${size}" height="${size}" viewBox="18 18 72 72" aria-hidden="true">${drawing(m)}</svg>`;
+	const fromAddress = () => {
+		const n = Number(location.hash.slice(1));
+		return Number.isInteger(n) && n >= 1 && n <= LAST ? n : 1;
+	};
+	let first = 0;
+	let link = '';
+
+	$('defs').innerHTML = glowGradient();
+
+	function show(number) {
+		const m = moon(number);
+		const bites = m.craters.filter((c) => c.bite);
+		const calm = gaps(bites.map((c) => Math.atan2(c.y - CENTER, c.x - CENTER)))[0];
+		$('big').innerHTML = icon(m, '100%');
+		$('name').textContent = `Moon ${number}`;
+		$('sizes').innerHTML =
+			`<div class="round">${icon(m, 64)}</div><div class="round">${icon(m, 40)}</div>` +
+			`<div class="round one"><svg width="40" height="40" viewBox="18 18 72 72" aria-hidden="true"><path fill="currentColor" d="${shapes(m).one}"/></svg></div>`;
+		$('facts').textContent =
+			`${m.craters.length - bites.length} craters and ${bites.length} bites. The widest gap between bites is ${Math.round(calm * 360)}°. ` +
+			(m.throws === 1 ? 'The first throw was good.' : `It took ${m.throws} throws.`);
+		URL.revokeObjectURL(link);
+		link = URL.createObjectURL(new Blob([svg(m)], { type: 'image/svg+xml' }));
+		$('save').href = link;
+		$('save').download = `moon-${number}.svg`;
+
+		const start = number - ((number - 1) % PAGE);
+		if (start !== first) {
+			first = start;
+			$('grid').innerHTML = Array.from({ length: Math.min(PAGE, LAST - first + 1) }, (_, i) => first + i)
+				.map((i) => `<button data-moon="${i}" aria-label="Moon ${i}"><div class="round">${icon(moon(i), 60)}</div>${i}</button>`)
+				.join('');
+			$('grid').scrollTop = 0;
+			$('range').textContent = `${first} to ${Math.min(LAST, first + PAGE - 1)}`;
+			$('back').disabled = first === 1;
+			$('next').disabled = first + PAGE > LAST;
+		}
+		for (const b of $('grid').children) b.setAttribute('aria-pressed', String(b.dataset.moon === String(number)));
+		// Not scrollIntoView: inside an article it would move the article, too.
+		const [grid, chosen] = [$('grid'), $('grid').querySelector('[aria-pressed="true"]')];
+		const [g, c] = [grid.getBoundingClientRect(), chosen.getBoundingClientRect()];
+		if (c.top < g.top) grid.scrollTop += c.top - g.top - 8;
+		else if (c.bottom > g.bottom) grid.scrollTop += c.bottom - g.bottom + 8;
+	}
+
+	const go = (number) => {
+		history.replaceState(null, '', `#${number}`);
+		show(number);
+	};
+	$('grid').addEventListener('click', (e) => {
+		const b = e.target.closest('button');
+		if (b) go(Number(b.dataset.moon));
+	});
+	$('another').addEventListener('click', () => go(1 + Math.floor(Math.random() * LAST)));
+	$('back').addEventListener('click', () => go(Math.max(1, first - PAGE)));
+	$('next').addEventListener('click', () => go(first + PAGE));
+	addEventListener('hashchange', () => show(fromAddress()));
+	show(fromAddress());
+</script>
+</body>
+</html>
