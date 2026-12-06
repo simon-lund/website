@@ -1,0 +1,217 @@
+---
+title: 'Say cheese: a moon for every number'
+description: "My camera app needed a moon that looks like a cheese, but not like it's designed. So a generator throws the craters, and most of its moons go in the bin."
+pubDate: 'Dec 03 2026'
+tags: ['Design', 'Web']
+---
+
+import Figure from '../../components/Figure.astro';
+import First from '../../assets/blog/moon-generator/first.svg';
+import Chosen from '../../assets/blog/moon-generator/chosen.svg';
+import Crowded from '../../assets/blog/moon-generator/crowded.svg';
+import Even from '../../assets/blog/moon-generator/even.svg';
+import Sizes from '../../assets/blog/moon-generator/sizes.svg';
+import Thrown from '../../assets/blog/moon-generator/thrown.svg';
+import Split from '../../assets/blog/moon-generator/split.svg';
+import Steps from '../../assets/blog/moon-generator/steps.svg';
+
+[Open the generator](/demos/moon-generator.html#76) · [GitHub](https://github.com/simon-lund/moon-generator)
+
+I know what I want in the picture. But give me a camera, and I don't know which settings to choose. So I'm building Moonshot, a camera app for Android. I tell it what I want, like "make the flower sharp and the rest a bit darker", and it picks the settings. If the photo is going to be shaky or grainy, it warns the user and offers a fix.
+
+Moonshot is just a funny name. A lot of people say cheese when you take their photo, so the icon is a moon that looks like a cheese. And a shot is a photo.
+
+This post is about that moon. It's yellow, and it has a glow, a shaded side, craters, and little bites out of its outline. Claude drew the first one for me and placed its three bites by hand. It was pretty good, but the bites were too equally distributed. They formed a neat triangle. A moon should look natural, not like it's designed. The craters on the real one are just random impacts.
+
+<Figure caption="The first icon and the one I use now. The numbers are the gaps between the bites.">
+	<First role="img" aria-label="The first icon: three bites joined by a dashed line make a nearly even triangle, with gaps of 110, 110 and 140 degrees" />
+	<Chosen role="img" aria-label="Moon 76: one big bite at the top right and a small one at the bottom, with gaps of 110 and 250 degrees" />
+</Figure>
+
+I could have moved the bites around, but that gives you something you have manufactured. A generator gives you the freedom to create a lot of moons. And I wanted to build a generator. It's as simple as that.
+
+So I asked Claude for one. A number goes in, a moon comes out, and the same number always gives the same moon. It throws circles at a disc, and if the result isn't a good moon, it throws again.
+
+To get from a number to an icon, it has to answer four questions, and this post takes them one by one:
+
+1. Where does a crater land?
+2. How big is it?
+3. Is it a good moon?
+4. How do circles become one shape?
+
+The example is moon 76, because that's the icon now. All lengths are in the icon's own units, where the moon is 50 wide.
+
+You can try it first. Here is a moon for every number from 1 to 999,999:
+
+<iframe src="/demos/moon-generator.html#76" title="Moon generator: a hundred moons at a time, with the chosen one large and at icon size" loading="lazy" style="width:100%;height:420px;border:1px solid var(--color-stone-light);border-radius:0.6rem;"></iframe>
+
+## Where does a crater land?
+
+A crater is a circle, and it needs a place on a disc. Two random numbers between 0 and 1 are enough. One says how far from the middle, the other says in which direction.
+
+The obvious way is to take the first number as it is. 0 is the middle, 1 is the edge, and 0.5 is halfway. It looks like this:
+
+<Figure caption="The same 600 pairs of random numbers, used in two ways. The inner circle is half as wide as the outer one.">
+	<Crowded role="img" aria-label="600 dots on a disc that crowd around the middle. 286 of them are in the inner circle" />
+	<Even role="img" aria-label="600 dots spread evenly over a disc. 154 of them are in the inner circle" />
+</Figure>
+
+In the first disc, the dots crowd in the middle. Half of them are in the inner circle, because half of all numbers are below 0.5. But that circle is only half as wide, so it has a quarter of the area, and should get a quarter of the dots.
+
+So "halfway out" has to belong to 0.25, not to 0.5. A square root does exactly that:
+
+```text
+√0.25 = 0.5
+```
+
+This is the whole fix in code:
+
+```js
+const d = radius * Math.sqrt(random());
+const angle = random() * 2 * Math.PI;
+```
+
+For the biggest crater of moon 76, the two numbers were 0.385 and 0.398. The square root of 0.385 is 0.62, so it sits 62 % of the way out. And 0.398 of a full turn, clockwise from the right, is down and to the left.
+
+### A bite is a crater that hit the edge
+
+There's no separate method for the bites. The disc is slightly larger than the moon, so some craters land on the outline, and those are the bites. Moon 76 has eight craters. Six landed on the face and two on the edge.
+
+### Some craters have to try again
+
+Nothing may touch. A crater that hits another one gets a new place, and so does one that touches the shade. Both have the same colour, so together they look like a bump.
+
+The big craters go first, because they need the most room. The biggest one of moon 76 had its place at the first try. The smallest one went last and needed 21, because by then there wasn't much moon left.
+
+## How big is it?
+
+The sizes are borrowed from the real Moon, which has many small craters and few big ones. Among its small craters, [the number with a radius larger than r falls with r⁻²](https://arxiv.org/abs/1902.07746). In other words, for every four craters larger than some size, only one is larger than twice that size.
+
+<Figure caption="Eight random numbers, turned into sizes in two ways. The second row is moon 76.">
+	<Sizes role="img" aria-label="Two rows of eight circles. With every size equally likely, the radii are 6.6, 6.6, 6.4, 5.3, 5.2, 4.7, 3.8 and 2.6, so most are big. As on the Moon, they are 6.6, 6.4, 5.5, 3.6, 3.5, 3.1, 2.7 and 2.3, so three are big and five are small" />
+</Figure>
+
+In the first row, most craters are big. The second one has three big craters and five small ones.
+
+The rule says how many craters there are for a size. The generator needs the opposite: a random number goes in, and a size comes out. So the formula is turned around. The smallest crater has a radius of 2.2 and the biggest 6.6, and in between it looks like this:
+
+| Random number | Radius of the crater |
+| --- | --- |
+| 0 | 2.2 |
+| 0.5 | 2.95 |
+| 0.9 | 4.9 |
+| 1 | 6.6 |
+
+Half of all craters are smaller than 3, and only one in ten is bigger than 4.9. In code, it's three lines:
+
+```js
+function craterRadius(random, [low, high], slope = 2) {
+	const a = low ** -slope;
+	const b = high ** -slope;
+	return (a - random() * (a - b)) ** (-1 / slope);
+}
+```
+
+## Is it a good moon?
+
+It's about the look and feel. A good moon looks natural, and it doesn't look like it's designed. It's also an icon, so there has to be something to see when it's small.
+
+The generator can't see any of that, so it has five rules instead. Six to nine craters with a size and a place are one throw, and each throw has to pass all five:
+
+1. It has two to four bites.
+2. One bite is big, so there's something to see on a home screen.
+3. One crater is big, for the same reason.
+4. The bites aren't spread too evenly.
+5. The biggest bite is clearly bigger than the smallest, so they don't look like a set.
+
+When a throw breaks a rule, all of it goes in the bin, and the generator throws again. The first throw for moon 76 had eight craters too, but only one of them hit the edge. The second one is my icon.
+
+Moon 52 wasn't that lucky. It took 50 throws, more than any other moon from 1 to 100:
+
+<Figure caption="All 50 throws for moon 52, sorted by the first rule they broke.">
+	<Thrown role="img" aria-label="49 small grey moons and a yellow one. 29 don't have two to four bites, 11 have no big bite, 7 have no big crater, 1 has bites that are too even and 1 has bites that are too alike. The yellow one is moon 52" />
+</Figure>
+
+Moons 1 to 100 took 1,137 throws together. Each throw counts once, for the first rule it broke:
+
+| What came out | Throws |
+| --- | --- |
+| not two to four bites | 641 |
+| no big bite | 199 |
+| no big crater | 133 |
+| bites too even | 33 |
+| bites too alike | 31 |
+| **a good moon** | **100** |
+
+That's about 11 throws for a moon, and all hundred together take about 20 milliseconds on my laptop.
+
+Most of the rules came from looking at a hundred moons and asking what was wrong with them. The first hundred had bites so small they looked like dirt. The next had the bumps.
+
+### How unlikely is a triangle?
+
+Rule 4 is the one that started all this. The bites placed by hand had gaps of 110°, 110° and 140°. If you drop three bites on a circle at random, how often do they come out that even?
+
+Three gaps always add up to 360°, so every way to split the circle is one point in a triangle. In a corner, one gap takes everything. In the middle, all three are the same.
+
+<Figure caption="Every way to place three bites, as one triangle. In the small orange one, no gap is wider than 140°. In the three shaded corners, one gap takes at least half of the circle.">
+	<Split role="img" aria-label="A large triangle. Its three corners are shaded and marked as allowed. The upside-down triangle between them is marked as too even. In its middle is a small orange triangle, and the first icon is a dot on its edge" />
+</Figure>
+
+The first icon sits on the edge of the small orange triangle. Everything inside it is at least as even. Its sides are a sixth as long as those of the big one, so it has a 36th of the area:
+
+```text
+(3 · 140/360 − 1)² = (1/6)² = 1/36
+```
+
+So the bites that were meant to look random were in the most even 3 % of all the ways they could have fallen. That's a known trap. [Most of us think of randomness as well spaced](https://behavioralscientist.org/yates-expect-unexpected-why-randomness-doesnt-feel-random-sense-patterns/), while real randomness has clumps and wide gaps. On average, the widest of three random gaps takes up 220° of the circle.
+
+That's where rule 4 comes from: the widest gap has to be at least half of the outline. In the picture, those are the three corners, and they cover three quarters of the triangle. So the rule mostly keeps what chance gives you anyway.
+
+## How do circles become one shape?
+
+We have a good moon now, but it's still a list of circles. An icon needs shapes with an outline.
+
+Every line in the moon is part of a circle: the outline, the bites and the craters. Even the light is a circle, about as big as the moon and pushed to the top left. What it doesn't cover is in the shade. For moon 76, that makes ten circles.
+
+The trick is to say each shape as a sentence about circles. The bright part is everything that's *inside the moon and inside the light, but not inside a crater*. Then the outline takes three steps:
+
+1. Cut every circle where another one crosses it.
+2. Take the middle of each piece and check the sentence. Is it inside the circles I keep, and outside the ones I cut away? If so, the piece stays.
+3. Join the pieces end to end.
+
+<Figure caption="The bright part of moon 76. The small bite at the bottom only cuts the shade, so it isn't part of this outline.">
+	<Steps role="img" aria-label="Four drawings of moon 76: its ten circles, the eight places where they cross, the pieces that are kept, and the finished moon in yellow with its shade" />
+</Figure>
+
+The ten circles of moon 76 cross in eight places, which makes 22 pieces. Nine of them stay: the six craters on the face, and three arcs that go around the outside. It's a path made of real arcs, so it stays sharp at any size, and it works as an SVG and as an Android icon.
+
+### A half circle is touchy
+
+There was also a bug. A check of the finished paths in the browser, 300 moons and almost three million points, found 1,632 points on the wrong side of a line.
+
+An SVG arc is written down as its end point and its radius, and the browser works out where the middle must be. For a half circle, the two ends are already as far apart as they can be, so the middle has to be right between them. Make the radius just a little too long, and the middle has to slide sideways until it fits again:
+
+| How the arc is drawn | Radius is off by | Middle moves by |
+| --- | --- | --- |
+| as a half circle | 0.005 | 0.2 |
+| in pieces of a third of a turn | 0.005 | 0.01 |
+
+That's for a crater with a radius of 4, and 0.005 is what you get from rounding to two decimals. Drawn in thirds, the same craters had no wrong points at all.
+
+## What it leaves out
+
+The generator makes icons, not maps of the Moon.
+
+- **Only the sizes use numbers from the real Moon.** Even there, six to nine craters are far too few for statistics, and the rules throw a lot of them away.
+- **Nothing overlaps.** On the real Moon, craters lie on top of each other. Here, two of them would melt into one blob.
+- **The limits are just numbers.** How big is a big bite, and how much room does a crater need? Change one of them, and the same number can give a different moon.
+
+## Which one?
+
+The rules only get rid of the bad moons. They don't say which of the good ones is the best.
+
+Number 76 was suggested by Claude, and it honestly was a good-looking moon. It has one big bite that you can still see when the icon is small, and it isn't a triangle. With two bites, it can't be.
+
+![Moon 76, large and at two icon sizes, in colour and in the single colour that phones use for themed icons](../../assets/blog/moon-generator/winner.png)
+
+Nobody placed the craters on moon 76. All it took was 148 random numbers, a square root, five rules and ten circles. And if you like another one better, [there are 999,998 to choose from](/demos/moon-generator.html#77).

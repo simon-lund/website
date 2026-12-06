@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 316" font-size="14" fill="var(--color-ink)">
+	<g paint-order="stroke" stroke-linejoin="round">
+		<path d="M190 24L115 153.9L265 153.9Z" fill="var(--color-accent-light)"/>
+		<path d="M40 283.8L115 153.9L190 283.8Z" fill="var(--color-accent-light)"/>
+		<path d="M340 283.8L265 153.9L190 283.8Z" fill="var(--color-accent-light)"/>
+		<path d="M190 24L40 283.8L340 283.8Z" fill="none" stroke="var(--color-ink)" stroke-width="1.5"/>
+		<path d="M165 182.8L215 182.8L190 226.1Z" fill="var(--color-accent-hover)"/>
+		<text x="190" y="115.6" text-anchor="middle">allowed</text>
+		<text x="115" y="245.5" text-anchor="middle">allowed</text>
+		<text x="265" y="245.5" text-anchor="middle">allowed</text>
+		<text x="190" y="252" text-anchor="middle" fill="var(--color-stone)">too even</text>
+		<circle cx="190" cy="182.8" r="4.5" fill="var(--color-ink)" stroke="var(--color-cream)" stroke-width="2"/>
+		<path d="M197 179.8L278 138.8" stroke="var(--color-ink)" stroke-width="1.2"/>
+		<text x="283" y="139.8" >the first icon</text>
+		<text x="190" y="308" text-anchor="middle" fill="var(--color-stone)">in a corner, one gap takes everything</text>
+	</g>
+</svg>
