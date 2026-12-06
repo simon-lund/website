@@ -6,7 +6,7 @@ tags: ['Web', 'AI']
 project: svelte-board
 ---
 
-[GitHub](https://github.com/klementine-net/svelte-board) · [npm](https://www.npmjs.com/package/@klementine/svelte-board)
+[Demo](https://docs.klementine.net/svelte-board/demo/) · [GitHub](https://github.com/klementine-net/svelte-board) · [Docs](https://docs.klementine.net/svelte-board/) · [npm](https://www.npmjs.com/package/@klementine/svelte-board)
 
 ![The svelte-board demo: a folded Later pill and three columns, To do, Doing and Done. A card is being dragged from To do into Done; a line shows where it would land, and its column is ringed](../../assets/projects/svelte-board/board.png)
 
