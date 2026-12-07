@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turtle patterns</title>
+<style>
+	:root {
+		--night: #1b1916; --raised: #262420; --line: #34312b; --paper: #f2efe7; --dim: #bdb6a8; --ink: #24231d; --accent: #d4956a;
+		--gap: 14px;
+	}
+	* { box-sizing: border-box; }
+	html, body { height: 100%; margin: 0; }
+	body {
+		display: grid; grid-template-columns: 232px 1fr; background: var(--night); color: var(--paper);
+		font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	}
+	button, select, input[type="number"] {
+		font: inherit; color: var(--paper); background: var(--line); border: 0; border-radius: 999px;
+		padding: 0 16px; min-height: 40px;
+	}
+	button { font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+	button:hover { background: #423e37; }
+	button:disabled, select:disabled, input:disabled { color: #7d776b; cursor: default; }
+	button:disabled { background: none; }
+	.ask { color: var(--ink); background: var(--accent); }
+	.ask:hover { background: #e0a57a; }
+	.ask:disabled { color: #7d776b; background: var(--line); }
+	select, input[type="number"] { width: 100%; }
+	input[type="number"] { font-variant-numeric: tabular-nums; }
+	:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+
+	aside { padding: 20px; display: flex; flex-direction: column; gap: var(--gap); overflow: auto; background: var(--raised); }
+	h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.01em; margin: 0; }
+	label { display: grid; gap: 4px; color: var(--dim); font-size: 13px; }
+	label.check { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 28px; }
+	.keys { display: flex; flex-wrap: wrap; gap: 8px; }
+	.keys > * { flex: 1 1 auto; }
+	#status { margin: 0; color: var(--dim); font-size: 14px; min-height: 1.45em; }
+
+	main { min-width: 0; min-height: 0; display: grid; place-items: center; padding: 16px; container-type: size; }
+	#stage { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
+	canvas { display: block; width: 100%; height: 100%; border-radius: 10px; background: var(--raised); }
+	#hint { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px; margin: 0; color: var(--dim); font-size: 14px; }
+	#hint[hidden] { display: none; }
+
+	@media (max-width: 560px) {
+		body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+		aside { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 14px 16px; overflow: visible; }
+		h1 { display: none; }
+		.keys { grid-column: 1 / -1; }
+		#status { min-height: 0; align-self: center; text-align: right; }
+		main { padding: 12px; }
+	}
+</style>
+</head>
+<body>
+	<aside>
+		<h1>Turtle patterns</h1>
+		<label>Pattern
+			<select id="pattern"></select>
+		</label>
+		<label>Seed
+			<input id="seed" type="number" min="0" max="999999" step="1" inputmode="numeric">
+		</label>
+		<div class="keys">
+			<button class="ask" id="draw">Draw</button>
+			<button id="random">Random seed</button>
+		</div>
+		<label class="check"><input id="repeat" type="checkbox"> Repeat 2 × 2</label>
+		<p id="status" role="status" aria-live="polite"></p>
+	</aside>
+	<main>
+		<div id="stage">
+			<canvas id="view" width="1600" height="1600" role="img" aria-label="No tile drawn yet"></canvas>
+			<p id="hint" role="status" aria-live="polite"></p>
+		</div>
+	</main>
+
+<script>
+	// Python itself comes from a CDN, and only after the reader presses Draw. The pattern files are
+	// copies of the ones in github.com/simon-lund/turtle-patterns and run unchanged.
+	const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+	const PYODIDE_SRI = 'sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo';
+	const FILES = 'turtle-patterns/';
+	const PATTERNS = [
+		{ file: 'fabric_current', name: 'Current', seed: 9 },
+		{ file: 'fabric_hitomezashi', name: 'Hitomezashi', seed: 14 },
+		{ file: 'fabric_dominoes', name: 'Dominoes', seed: 3 },
+		{ file: 'fabric_rivers', name: 'Rivers', seed: 5 },
+	];
+	const SCALE = 2;          // canvas pixels per turtle unit, the same as the repo's 144 dpi export
+	const DRAW_SECONDS = 2.5; // how long the strokes take to appear
+
+	// The Python side: run a pattern file as `python3 fabric_x.py` would, with one change. common.run
+	// opens a Tk window, which a browser doesn't have, so a stand-in records the strokes instead.
+	const DRIVER = `
+import json, runpy, sys, types
+
+# nbturtle renders with matplotlib. Here the page's canvas draws, so only its recording half is used.
+for name, attrs in (("matplotlib", ()), ("matplotlib.collections", ("PathCollection",)),
+                    ("matplotlib.colors", ("to_rgba",)), ("matplotlib.figure", ("Figure",)),
+                    ("matplotlib.path", ("Path",))):
+    module = types.ModuleType(name)
+    for attr in attrs:
+        setattr(module, attr, None)
+    sys.modules[name] = module
+
+import common
+import nbturtle
+
+request = {}
+
+
+def css(color):
+    if isinstance(color, str):
+        return color
+    return "rgb(%d,%d,%d)" % tuple(round(255 * c) for c in color[:3])
+
+
+def run(draw, width=800, height=800, bg=common.BG):
+    if "SEED" in draw.__globals__:
+        draw.__globals__["SEED"] = request["seed"]
+    canvas = nbturtle.render(draw, width, height, bg)
+    ops = []
+    for op in canvas._ops:
+        if op is None:
+            continue
+        kind, where, color, size = op
+        if kind == "dot":
+            where = [round(where[0], 2), round(where[1], 2)]
+        else:
+            where = [[round(x, 2), round(y, 2)] for x, y in where]
+        ops.append([kind, where, css(color), size])
+    request["result"] = {"w": width, "h": height, "bg": css(bg), "ops": ops}
+
+
+common.run = run
+
+
+def tile(name, seed):
+    request.update(seed=seed, result=None)
+    runpy.run_path(name + ".py", run_name="__main__")
+    return json.dumps(request["result"])
+`;
+
+	const $ = (id) => document.getElementById(id);
+	const view = $('view'), ctx = view.getContext('2d');
+	const tile = document.createElement('canvas'), tctx = tile.getContext('2d');
+	let python = null;   // the loaded runtime, once there is one
+	let state = 'idle';  // idle | loading | drawing | done | load-error | draw-error
+	let shown = null;    // the pattern and seed on the canvas
+	let run = 0;         // counts draws, so a newer one stops an older animation
+
+	for (const p of PATTERNS) $('pattern').add(new Option(p.name, p.file));
+
+	// Every state the demo can be in, and what each one says and allows.
+	function set(next, detail = '') {
+		state = next;
+		const busy = state === 'loading' || state === 'drawing';
+		for (const id of ['draw', 'random', 'pattern', 'seed']) $(id).disabled = busy;
+		const hint = {
+			'idle': 'Press Draw. Your browser then loads Python (Pyodide, about 6 MB) from cdn.jsdelivr.net and runs the same files as the repository.',
+			'loading': 'Loading Python…',
+			'load-error': 'Python didn’t load. Check your connection and press Draw again.',
+			'draw-error': 'This pattern didn’t draw. ' + detail,
+		}[state];
+		$('hint').hidden = !hint;
+		$('hint').textContent = hint || '';
+		$('status').textContent = { 'drawing': 'Drawing…', 'done': detail }[state] || '';
+		// A message over the canvas needs an empty canvas behind it.
+		if (hint) { shown = null; ctx.clearRect(0, 0, view.width, view.height); view.setAttribute('aria-label', 'No tile drawn yet'); }
+	}
+
+	function loadScript(src) {
+		return new Promise((resolve, reject) => {
+			const s = document.createElement('script');
+			s.src = src;
+			if (PYODIDE_SRI) { s.integrity = PYODIDE_SRI; s.crossOrigin = 'anonymous'; }
+			s.onload = resolve;
+			s.onerror = () => { s.remove(); reject(new Error('Could not load ' + src)); };
+			document.head.append(s);
+		});
+	}
+
+	async function loadPython() {
+		if (!window.loadPyodide) await loadScript(PYODIDE + 'pyodide.js');
+		const py = await loadPyodide({ indexURL: PYODIDE });
+		const names = ['common', 'nbturtle', ...PATTERNS.map((p) => p.file)];
+		await Promise.all(names.map(async (name) => {
+			const response = await fetch(FILES + name + '.py');
+			if (!response.ok) throw new Error('Could not load ' + name + '.py');
+			py.FS.writeFile(name + '.py', await response.text());
+		}));
+		py.runPython(DRIVER);
+		return py;
+	}
+
+	// The next animation frame, or 100 ms where the browser holds frames back (a background tab).
+	const frame = () => new Promise((resolve) => {
+		const late = setTimeout(resolve, 100);
+		requestAnimationFrame(() => { clearTimeout(late); resolve(); });
+	});
+
+	function stroke([kind, where, color, size], w, h) {
+		const x = (v) => (v + w / 2) * SCALE, y = (v) => (h / 2 - v) * SCALE;
+		tctx.beginPath();
+		if (kind === 'dot') {
+			tctx.arc(x(where[0]), y(where[1]), size / 2 * SCALE, 0, 2 * Math.PI);
+			tctx.fillStyle = color;
+			tctx.fill();
+			return;
+		}
+		where.forEach(([px, py], i) => (i ? tctx.lineTo(x(px), y(py)) : tctx.moveTo(x(px), y(py))));
+		if (kind === 'fill') {
+			tctx.closePath();
+			tctx.fillStyle = color;
+			tctx.fill();
+		} else {
+			tctx.lineWidth = size * SCALE;
+			tctx.strokeStyle = color;
+			tctx.stroke();
+		}
+	}
+
+	// Copies the tile onto the visible canvas, once or as a two by two repeat.
+	function show() {
+		if (!shown) return;
+		const n = $('repeat').checked ? 2 : 1, side = view.width / n;
+		for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) ctx.drawImage(tile, i * side, j * side, side, side);
+	}
+
+	async function paint({ w, h, bg, ops }, mine) {
+		tile.width = w * SCALE; tile.height = h * SCALE;
+		tctx.lineCap = tctx.lineJoin = 'round';
+		tctx.fillStyle = bg;
+		tctx.fillRect(0, 0, tile.width, tile.height);
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const perFrame = still ? ops.length : Math.max(1, Math.ceil(ops.length / (60 * DRAW_SECONDS)));
+		for (let i = 0; i < ops.length; i += perFrame) {
+			if (mine !== run) return false;
+			for (const op of ops.slice(i, i + perFrame)) stroke(op, w, h);
+			show();
+			if (!still) await frame();
+		}
+		show();
+		return true;
+	}
+
+	async function draw() {
+		if (state === 'loading' || state === 'drawing') return;
+		const pattern = PATTERNS.find((p) => p.file === $('pattern').value);
+		const seed = Math.max(0, Math.min(999999, Math.floor(Number($('seed').value) || 0)));
+		$('seed').value = seed;
+		const mine = ++run;
+		if (!python) {
+			set('loading');
+			try { python = await loadPython(); } catch (error) { console.error(error); set('load-error'); return; }
+		}
+		set('drawing');
+		await frame(); await frame();
+		try {
+			const data = JSON.parse(python.runPython(`tile(${JSON.stringify(pattern.file)}, ${seed})`));
+			shown = { pattern, seed };
+			await paint(data, mine);
+		} catch (error) {
+			console.error(error);
+			set('draw-error', String(error.message || error).trim().split('\n').pop());
+			return;
+		}
+		view.setAttribute('aria-label', pattern.name + ' tile, seed ' + seed);
+		history.replaceState(null, '', '#' + pattern.file.replace('fabric_', '') + '-' + seed);
+		set('done', pattern.name + ', seed ' + seed);
+	}
+
+	// The address can name a tile, like #current-9. It fills in the controls; Draw still loads Python.
+	function fromAddress() {
+		const [, name, seed] = location.hash.match(/^#([a-z]+)-(\d+)$/) || [];
+		const pattern = PATTERNS.find((p) => p.file === 'fabric_' + name) || PATTERNS[0];
+		$('pattern').value = pattern.file;
+		$('seed').value = seed === undefined ? pattern.seed : seed;
+	}
+
+	$('draw').onclick = draw;
+	$('random').onclick = () => { $('seed').value = Math.floor(Math.random() * 100000); draw(); };
+	$('seed').onkeydown = (event) => { if (event.key === 'Enter') draw(); };
+	$('pattern').onchange = () => { $('seed').value = PATTERNS.find((p) => p.file === $('pattern').value).seed; if (python) draw(); };
+	$('repeat').onchange = show;
+	fromAddress();
+	set('idle');
+</script>
+</body>
+</html>

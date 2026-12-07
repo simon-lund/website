@@ -1,13 +1,17 @@
 ---
 title: 'Drawing fabric with a turtle'
-description: 'Python ships with a turtle that draws lines. I used it to draw 49 fabric repeats, from houndstooth and tartan to threads following a flow field.'
+description: 'Python ships with a turtle that draws lines. It is usually used for teaching, but it can also draw patterns for fabric: 49 repeats, from houndstooth and tartan to threads following a flow field.'
 pubDate: 'Dec 06 2026'
 tags: ['Python', 'Design']
 ---
 
 [GitHub](https://github.com/simon-lund/turtle-patterns)
 
-Python's standard library has a turtle. It comes from Logo, a language for teaching programming: you tell it to go forward, turn left and put its pen down, and it draws a line behind it. I used it to draw fabric, 49 tiles made to repeat across cloth, from houndstooth and tartan to threads following a flow field.
+Python's standard library has a turtle. It comes from Logo, a language for teaching programming: you tell it to go forward, turn left and put its pen down, and it draws a line behind it. It's usually used for education, because it's a really cool tool.
+
+<video src="/media/turtle-patterns/classroom.mp4" poster="/media/turtle-patterns/classroom.jpg" title="The Python turtle draws a square, then seven more, each turned a little further" controls muted loop playsinline preload="metadata" style="display:block;width:100%;max-width:520px;margin:1.5em auto;border:1px solid var(--color-stone-light);border-radius:0.6rem;"></video>
+
+But beyond that, you can also do really cool things with the turtle, like creating patterns for fabric. That was my idea, and I built it with AI: 49 tiles made to repeat across cloth, from houndstooth and tartan to threads following a flow field.
 
 ![Fifteen of the fabric tiles side by side: flowing threads, Truchet ribbons, tumbling blocks, houndstooth, tartan, Voronoi cells and more](../../assets/blog/turtle-patterns/tiles.png)
 
@@ -64,3 +68,7 @@ python3 fabric_current.py
 ```
 
 Then change `SEED` at the top of the file, and you have a tile nobody has seen.
+
+Or change the seed right here. This runs the same Python files in your browser:
+
+<iframe src="/demos/turtle-patterns.html" title="Turtle patterns: pick a pattern and a seed, and Python draws the tile in the browser" loading="lazy" style="width:100%;height:520px;border:1px solid var(--color-stone-light);border-radius:0.6rem;"></iframe>
