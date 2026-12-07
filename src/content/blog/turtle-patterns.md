@@ -9,8 +9,6 @@ tags: ['Python', 'Design']
 
 Python's standard library has a turtle. It comes from Logo, a language for teaching programming: you tell it to go forward, turn left and put its pen down, and it draws a line behind it. I used it to draw fabric, 49 tiles made to repeat across cloth, from houndstooth and tartan to threads following a flow field.
 
-The patterns started as the visuals for a video series, a turtle drawing while a calm voice asks one big question. I shelved the videos and kept the patterns.
-
 ![Fifteen of the fabric tiles side by side: flowing threads, Truchet ribbons, tumbling blocks, houndstooth, tartan, Voronoi cells and more](../../assets/blog/turtle-patterns/tiles.png)
 
 ## A tile only works if its edges meet
