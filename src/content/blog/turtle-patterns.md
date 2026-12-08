@@ -7,7 +7,7 @@ tags: ['Python', 'Design']
 
 [GitHub](https://github.com/simon-lund/turtle-patterns)
 
-Python's standard library has a turtle. It comes from Logo, a language for teaching programming: you tell it to go forward, turn left and put its pen down, and it draws a line behind it. It's usually used for education, because it's a really cool tool.
+Python ships with a turtle. Nobody remembers ordering one. It arrived to teach children programming, and it has been patiently drawing squares ever since. The idea comes from Logo: you tell the turtle to go forward, turn left and put its pen down, and it draws a line behind it.
 
 <video src="/media/turtle-patterns/classroom.mp4" poster="/media/turtle-patterns/classroom.jpg" title="The Python turtle draws a square, then seven more, each turned a little further" controls muted loop playsinline preload="metadata" style="display:block;width:100%;max-width:520px;margin:1.5em auto;border:1px solid var(--color-stone-light);border-radius:0.6rem;"></video>
 
